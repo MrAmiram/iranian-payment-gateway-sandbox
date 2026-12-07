@@ -1,0 +1,32 @@
+# Local environment files (contain secrets)
+.env
+.env.*
+!.env.example
+
+# SQLite Persistent Store & Runtime State
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Python cache & test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+artifacts/
+playwright-report/
+test-results/

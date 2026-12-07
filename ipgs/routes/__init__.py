@@ -1,0 +1,1 @@
+"""IPGS routes package."""

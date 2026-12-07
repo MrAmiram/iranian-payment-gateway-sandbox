@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>درگاه پرداخت آزمایشی — IPGS</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/app.css" />
+    <script src="/static/checkout.js" defer></script>
+  </head>
+  <body>
+    <div class="checkout-shell">
+      <header class="topbar">
+        <a class="brand" href="/">
+          <span class="brandmark">IPGS</span>
+          <span>
+            <strong>درگاه پرداخت آزمایشی</strong>
+            <small>IRANIAN PAYMENT SANDBOX</small>
+          </span>
+        </a>
+        <span class="pill">
+          <i class="dot"></i>
+          پرداخت شبیه‌سازی‌شده
+        </span>
+      </header>
+      <main>
+        <div class="checkout-title">
+          <div class="eyebrow">CHECKOUT / SANDBOX</div>
+          <h1>یک قدم تا پایان تست.</h1>
+          <p>نتیجه دلخواهت را انتخاب کن و مسیر برگشت به فروشگاه را ببین.</p>
+        </div>
+        <div class="notice">ⓘ آزمایشی — هیچ پول واقعی جابه‌جا نمی‌شود</div>
+        <div class="checkout-grid">
+          <section class="panel summary-panel">
+            <div class="section-title">
+              <h2>جزئیات پرداخت</h2>
+              <span class="section-num">01 / ORDER</span>
+            </div>
+            <div class="summary-row">
+              <span>پذیرنده</span>
+              <strong>{{ merchant_name }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>شماره سفارش</span>
+              <strong>{{ tx.merchant_order_code }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>توضیحات</span>
+              <strong>{{ tx.description or 'پرداخت آزمایشی سفارش' }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>زمان باقی‌مانده</span>
+              <time
+                id="countdown"
+                class="timer"
+                data-expires="{{ expires_at }}"
+                data-active="{{ 'true' if tx.status == 'initiated' else 'false' }}"
+              >
+                --:--
+              </time>
+            </div>
+            <div class="amount-box">
+              <span>مبلغ قابل پرداخت</span>
+              <strong>{{ formatted_amount }}</strong>
+              <small>{{ currency_label }}</small>
+            </div>
+            <div class="authority">
+              <small>شناسه پرداخت / Authority</small>
+              <div class="mono">{{ tx.authority }}</div>
+            </div>
+            <p class="helper">
+              اطلاعات این پرداخت از درخواست API پذیرنده دریافت شده است.
+            </p>
+          </section>
+          <section class="panel payment-panel">
+            <div class="section-title">
+              <h2>تجربه پرداخت</h2>
+              <span class="section-num">02 / SIMULATE</span>
+            </div>
+            <div
+              class="bank-card"
+              aria-label="کارت ساختگی و غیرقابل استفاده بانکی"
+            >
+              <div class="card-top">
+                <span>کارت نمایشی IPGS</span>
+                <span dir="ltr">TEST ONLY</span>
+              </div>
+              <div class="chip" aria-hidden="true"></div>
+              <div class="card-number" dir="ltr">6037-9918-XXXX-1234</div>
+              <div class="card-bottom">
+                <span>صرفاً برای تست رابط کاربری</span>
+                <span dir="ltr">NO REAL CARD</span>
+              </div>
+            </div>
+            <div class="choice">
+              <h3>چه اتفاقی برای پرداخت بیفتد؟</h3>
+              <p>
+                به اطلاعات کارت، رمز یا کد بانکی نیاز نیست. هر دکمه یک نتیجه
+                آزمایشی ایجاد می‌کند.
+              </p>
+            </div>
+            {% if tx.status == 'initiated' %}
+            <div class="action-stack" id="checkout-actions">
+              <form action="/checkout/{{ tx.authority }}/pay" method="post">
+                <button class="btn full" type="submit">✓ پرداخت موفق</button>
+              </form>
+              <form action="/checkout/{{ tx.authority }}/reject" method="post">
+                <button class="btn danger full" type="submit">
+                  رد تراکنش توسط بانک
+                </button>
+              </form>
+              <form action="/checkout/{{ tx.authority }}/cancel" method="post">
+                <button class="btn ghost full" type="submit">
+                  انصراف و بازگشت به فروشگاه
+                </button>
+              </form>
+            </div>
+            <p id="expired-message" class="message error" hidden>
+              زمان این پرداخت تمام شد. از فروشگاه درخواست جدید بساز.
+            </p>
+            {% else %}
+            <div class="message">
+              {{ states.get(tx.status, tx.status) }}. نتیجه این پرداخت ثبت شده
+              است.
+            </div>
+            <a class="button secondary" href="{{ callback_url }}">
+              بازگشت به فروشگاه ←
+            </a>
+            {% endif %}
+          </section>
+        </div>
+      </main>
+      <footer class="footer">
+        <span>این سرویس به شبکه بانکی یا شاپرک متصل نیست.</span>
+        <span dir="ltr">IPGS / INDEPENDENT PAYMENT SANDBOX</span>
+      </footer>
+    </div>
+  </body>
+</html>

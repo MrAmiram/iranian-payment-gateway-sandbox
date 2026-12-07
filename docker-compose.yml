@@ -1,0 +1,25 @@
+services:
+  ipgs:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8200:8200"
+    env_file: .env
+    environment:
+      - APP_NAME=IPGS - Iranian Payment Gateway Sandbox
+      - APP_ENV=test
+      - HOST=0.0.0.0
+      - PORT=8200
+      - DATABASE_URL=sqlite+aiosqlite:///./data/ipgs.db
+    restart: unless-stopped
+    volumes:
+      - ipgs_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8200/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  ipgs_data:

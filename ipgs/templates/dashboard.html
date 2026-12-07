@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>
+   IPGS — شبیه‌ساز درگاه پرداخت ایران
+  </title>
+  <link href="/static/favicon.svg" rel="icon" type="image/svg+xml"/>
+  <link href="/static/app.css" rel="stylesheet"/>
+  <script defer="" src="/static/dashboard.js">
+  </script>
+ </head>
+ <body data-base-url="{{ base_url }}">
+  <div class="shell">
+   <header class="topbar">
+    <a class="brand" href="/">
+     <span class="brandmark">
+      IPGS
+     </span>
+     <span>
+      <strong>
+       شبیه‌ساز درگاه پرداخت ایران
+      </strong>
+      <small>
+       IRANIAN PAYMENT SANDBOX
+      </small>
+     </span>
+    </a>
+    <nav class="nav">
+     <a href="/docs" rel="noopener" target="_blank">
+      مستندات API ↗
+     </a>
+     <span class="pill">
+      <i class="dot">
+      </i>
+      محیط آزمایشی محلی
+     </span>
+    </nav>
+   </header>
+   <main>
+    <section class="hero">
+     <div>
+      <div class="eyebrow">
+       BUILD. PAY. VERIFY.
+      </div>
+      <h1>
+       پرداخت را تست کن.
+       <br/>
+       <em>
+        با خیال راحت لانچ کن.
+       </em>
+      </h1>
+      <p>
+       یک درگاه آزمایشی برای روزهای توسعه؛ با مرچنت‌کد مستقل، API واقعی و تمام مسیرهایی که باید قبل از انتشار تست کنی.
+      </p>
+      <div class="flow">
+       <span>
+        ۱. درخواست پرداخت
+       </span>
+       <span>
+        ۲. تجربه درگاه
+       </span>
+       <span>
+        ۳. تأیید سمت سرور
+       </span>
+      </div>
+     </div>
+     <div class="code-card" dir="ltr">
+      <div class="code-top">
+       <span>
+        POST /api/v1/payment/request
+       </span>
+       <span>
+        ● ● ●
+       </span>
+      </div>
+      <pre>{
+  <span class="accent">"merchant_id"</span>: "your-merchant-code",
+  <span class="accent">"amount"</span>: 250000,
+  <span class="accent">"currency"</span>: "toman",
+  <span class="accent">"callback_url"</span>: "http://localhost:3000/callback"
+}</pre>
+      <div class="code-bottom">
+       ← 100 · authority + payment_url
+      </div>
+     </div>
+    </section>
+    <div class="notice" role="note">
+     <b>
+      ⓘ
+     </b>
+     <span>
+      آزمایشی — هیچ پول واقعی جابه‌جا نمی‌شود. این سرویس مستقل است و به بانک یا شبکه شاپرک متصل نیست.
+     </span>
+    </div>
+    <div class="workspace">
+     <section class="panel">
+      <div class="section-title">
+       <h2>
+        میز کار توسعه‌دهنده
+       </h2>
+       <span class="section-num">
+        01 / WORKSPACE
+       </span>
+      </div>
+      <div aria-label="بخش‌های پنل" class="tabs" role="tablist">
+       <button aria-controls="payment-pane" aria-selected="true" class="tab" data-tab="payment" id="tab-payment" role="tab">
+        تست پرداخت
+       </button>
+       <button aria-controls="merchant-pane" aria-selected="false" class="tab" data-tab="merchant" id="tab-merchant" role="tab">
+        ساخت پذیرنده
+       </button>
+      </div>
+      <div aria-labelledby="tab-payment" id="payment-pane" role="tabpanel">
+       <form id="payment-form">
+        <div class="field">
+         <label for="merchant-id">
+          مرچنت‌کد
+         </label>
+         <input autocomplete="off" dir="ltr" id="merchant-id" maxlength="128" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required=""/>
+        </div>
+        <div class="field">
+         <label for="api-key">
+          کلید API پذیرنده
+         </label>
+         <input autocomplete="off" dir="ltr" id="api-key" placeholder="ipgs_sk_…" required="" type="password"/>
+         <small>
+          کلید فقط در حافظه همین صفحه می‌ماند. در پروژه خودت آن را در بک‌اند نگه دار.
+         </small>
+        </div>
+        <div class="row">
+         <div class="field">
+          <label for="amount">
+           مبلغ
+          </label>
+          <input id="amount" max="1000000000000" min="1" required="" step="1" type="number" value="250000"/>
+         </div>
+         <div class="field">
+          <label for="currency">
+           واحد پول
+          </label>
+          <select id="currency">
+           <option value="toman">
+            تومان
+           </option>
+           <option value="rial">
+            ریال
+           </option>
+          </select>
+         </div>
+        </div>
+        <div class="row">
+         <div class="field">
+          <label for="order-code">
+           کد سفارش
+          </label>
+          <input dir="ltr" id="order-code" maxlength="128" required="" value="ORDER-1001"/>
+         </div>
+         <div class="field">
+          <label for="scenario">
+           سناریوی آزمایش
+          </label>
+          <select id="scenario">
+           <option value="">
+            حالت عادی
+           </option>
+           تایم‌اوت درخواست
+           <option value="timeout_verify">
+            تایم‌اوت تأیید
+           </option>
+           <option value="server_error">
+            خطای موقت سرویس
+           </option>
+           <option value="corrupt_amount">
+            مغایرت مبلغ پاسخ
+           </option>
+           <option value="corrupt_currency">
+            مغایرت واحد پول
+           </option>
+           <option value="corrupt_merchant">
+            مغایرت پذیرنده
+           </option>
+           <option value="corrupt_mode">
+            مغایرت حالت تست
+           </option>
+           <option value="corrupt_authority">
+            مغایرت شناسه پرداخت
+           </option>
+           <option value="corrupt_order">
+            مغایرت سفارش
+           </option>
+           <option value="timeout_inquiry">
+            تایم‌اوت استعلام
+           </option>
+           <option value="refund_rejected">
+            رد بازگشت وجه
+           </option>
+           <option value="timeout_refund">
+            تایم‌اوت بازگشت وجه
+           </option>
+           <option value="timeout_refund_success">
+            تایم‌اوت پس از بازگشت وجه
+           </option>
+          </select>
+         </div>
+        </div>
+        <button class="btn full" type="submit">
+         ساخت لینک پرداخت آزمایشی
+         <span aria-hidden="true">
+          ←
+         </span>
+        </button>
+        <p class="helper">
+         لینک درگاه در بخش تراکنش‌ها نمایش داده می‌شود. پس از پرداخت، دکمه تأیید را بزن.
+        </p>
+       </form>
+      </div>
+      <div aria-labelledby="tab-merchant" hidden="" id="merchant-pane" role="tabpanel">
+       <form id="merchant-form">
+        <p class="helper">
+         با کلید مدیر، برای هر پروژه یک مرچنت‌کد و کلید API مستقل بساز.
+        </p>
+        <div class="field">
+         <label for="admin-key">
+          کلید مدیر
+         </label>
+         <input autocomplete="off" dir="ltr" id="admin-key" placeholder="ADMIN_API_KEY from .env" required="" type="password"/>
+        </div>
+        <div class="field">
+         <label for="merchant-name">
+          نام پذیرنده
+         </label>
+         <input id="merchant-name" maxlength="128" placeholder="فروشگاه من" required=""/>
+        </div>
+        <div class="field">
+         <label for="callbacks">
+          آدرس‌های بازگشت مجاز (هر خط یک آدرس)
+         </label>
+         <textarea dir="ltr" id="callbacks" placeholder="http://localhost:3000/callback" required="" rows="3"></textarea>
+         <small>
+          دامنه، پورت و مسیر باید دقیقاً تطبیق داشته باشند. پارامترهای query می‌توانند متفاوت باشند.
+         </small>
+        </div>
+        <button class="btn full" type="submit">
+         ساخت پذیرنده و دریافت کلید
+        </button>
+       </form>
+       <div class="credentials" hidden="" id="new-credentials">
+        <strong>
+         پذیرنده آماده است
+        </strong>
+        <p class="helper">
+         این کلید فقط همین بار نمایش داده می‌شود؛ آن را در تنظیمات پروژه‌ات ذخیره کن.
+        </p>
+        <label>
+         Merchant ID
+        </label>
+        <code id="issued-id">
+        </code>
+        <label>
+         API Key
+        </label>
+        <code id="issued-key">
+        </code>
+        <button class="btn secondary" id="use-credentials" type="button">
+         استفاده در تست پرداخت
+        </button>
+       </div>
+      </div>
+      <div aria-live="polite" class="message" hidden="" id="message" role="status">
+      </div>
+     </section>
+     <section class="panel">
+      <div class="section-title">
+       <h2>
+        تراکنش‌های اخیر
+       </h2>
+       <button class="btn ghost" id="refresh" type="button">
+        به‌روزرسانی ↻
+       </button>
+      </div>
+      <div id="transactions">
+       <div class="activity-empty">
+        <div aria-hidden="true" class="activity-icon">
+         ⇄
+        </div>
+        <h3>
+         اولین پرداختت را بساز
+        </h3>
+        <p>
+         بعد از وارد کردن اطلاعات پذیرنده، تراکنش‌های این پروژه اینجا دیده می‌شوند.
+        </p>
+       </div>
+      </div>
+      <details hidden="" id="response-details">
+       <summary>
+        پاسخ آخر API
+       </summary>
+       <pre class="response" id="response"></pre>
+      </details>
+     </section>
+    </div>
+    <section class="guide">
+     <article>
+      <div class="number">
+       01 / CONNECT
+      </div>
+      <h3>
+       پروژه‌ات را وصل کن
+      </h3>
+      <p>
+       مرچنت‌کد، کلید API و آدرس این سرویس را در تنظیمات بک‌اند قرار بده و درخواست پرداخت بفرست.
+      </p>
+     </article>
+     <article>
+      <div class="number">
+       02 / SIMULATE
+      </div>
+      <h3>
+       همه مسیرها را امتحان کن
+      </h3>
+      <p>
+       موفقیت، انصراف، خطای بانک و اختلال سرویس را قبل از رسیدن کاربر واقعی تست کن.
+      </p>
+     </article>
+     <article>
+      <div class="number">
+       03 / GO LIVE
+      </div>
+      <h3>
+       برای درگاه واقعی آماده شو
+      </h3>
+      <p>
+       هنگام انتشار، آداپتور درگاه را با API ارائه‌دهنده واقعی جایگزین کن؛ منطق سفارش و تأیید پرداخت را حفظ کن.
+      </p>
+     </article>
+    </section>
+   </main>
+   <footer class="footer">
+    <span>
+     IPGS · ابزار مستقل برای توسعه‌دهندگان
+    </span>
+    <span dir="ltr">
+     LOCAL FIRST. ZERO REAL MONEY.
+    </span>
+   </footer>
+  </div>
+ </body>
+</html>
