@@ -302,7 +302,7 @@ Only full refunds are supported. Partial refunds, bank processing, settlement, w
 ## Development / توسعه
 
 ```bash
-python -m pip install -e ".[test]" ruff
+python -m pip install -e ".[test,dev]"
 python -m pytest -q
 python -m ruff check ipgs tests examples
 ```
